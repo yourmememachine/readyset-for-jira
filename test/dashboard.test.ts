@@ -10,6 +10,7 @@ function record(overrides: Partial<StoredScore>): StoredScore {
     issueKey: 'RS-1',
     score: 50,
     grade: 'not-ready',
+    gradeGate: null,
     checks: [],
     projectKey: 'RS',
     summary: 'Something',

@@ -13,6 +13,7 @@
  */
 import {
   BUG_ISSUE_TYPES,
+  CHECK_GROUPS,
   CHECK_LABELS,
   CHECK_WEIGHTS,
   DEFAULT_SETTINGS,
@@ -86,7 +87,15 @@ function result(
   detail: string,
   fixHint: string,
 ): CheckResult {
-  return { id, label: CHECK_LABELS[id], weight: CHECK_WEIGHTS[id], passed, detail, fixHint };
+  return {
+    id,
+    group: CHECK_GROUPS[id],
+    label: CHECK_LABELS[id],
+    weight: CHECK_WEIGHTS[id],
+    passed,
+    detail,
+    fixHint,
+  };
 }
 
 function checkDescription(issue: NormalizedIssue): CheckResult {
@@ -529,7 +538,12 @@ function reproSectionBody(descriptionText: string): string | null {
       if (
         HEADING_LINE_RE.test(next) ||
         REPRO_HEADING_MD_RE.test(next) ||
-        REPRO_HEADING_PLAIN_RE.test(next)
+        REPRO_HEADING_PLAIN_RE.test(next) ||
+        // A criteria section ends the repro section too (validation
+        // study, N12): without this, a repro section whose own body
+        // was only confession lines inherited the criteria bullets
+        // below it as "evidence" and passed.
+        matchAcHeading(next)
       ) {
         break;
       }
@@ -559,10 +573,32 @@ export const CONFESSION_LINE_RE =
 
 /** A text with confession lines removed — what actually evidences content. */
 export function evidenceText(text: string): string {
-  return text
-    .split('\n')
-    .filter((line) => !CONFESSION_LINE_RE.test(line))
-    .join('\n');
+  const kept: string[] = [];
+  // A confession statement wraps across lines (validation study,
+  // N12): "…They are to be provided by / the reporter before triage."
+  // Line-filtering alone kept the wrapped tail, and the tail alone —
+  // four ordinary words — passed the meaningful-content test. A
+  // confession line that does not end a sentence continues onto the
+  // next line; the continuation is part of the confession, not
+  // evidence. A blank line or a sentence end closes the statement.
+  let continuing = false;
+  for (const line of text.split('\n')) {
+    if (CONFESSION_LINE_RE.test(line)) {
+      continuing = !/[.!?]["')\]]?\s*$/.test(line.trim());
+      continue;
+    }
+    if (continuing) {
+      if (line.trim() === '') {
+        continuing = false;
+        kept.push(line);
+        continue;
+      }
+      if (/[.!?]["')\]]?\s*$/.test(line.trim())) continuing = false;
+      continue;
+    }
+    kept.push(line);
+  }
+  return kept.join('\n');
 }
 
 /**
@@ -633,10 +669,101 @@ export function weightFor(id: CheckId, settings: ProjectSettings): number {
     : CHECK_WEIGHTS[id];
 }
 
+/** One group's slice of a scored issue's checks (rubric v5). */
+export interface GroupSubtotal {
+  earned: number;
+  total: number;
+  /** 0–100 within the group, renormalized over the checks present. */
+  percent: number;
+}
+
+/**
+ * Per-group subtotals for a scored issue (rubric v5): how much of the
+ * score comes from the issue's own content (Actionability) versus the
+ * fields around it (Planning completeness). Computed over the checks
+ * actually present, so a bug's repro-steps weight joins Actionability
+ * and disabled checks drop out of both groups — the same
+ * renormalization the total score uses. The two percents deliberately
+ * do NOT average back into the score; they exist so a reader can see
+ * when a high score is field-filling rather than readiness.
+ */
+export function groupSubtotals(
+  checks: CheckResult[],
+): Record<import('./types').CheckGroup, GroupSubtotal> {
+  const groups: Record<import('./types').CheckGroup, GroupSubtotal> = {
+    actionability: { earned: 0, total: 0, percent: 0 },
+    planning: { earned: 0, total: 0, percent: 0 },
+  };
+  for (const check of checks) {
+    const group = groups[check.group];
+    group.total += check.weight;
+    if (check.passed) group.earned += check.weight;
+  }
+  for (const group of Object.values(groups)) {
+    group.percent = group.total === 0 ? 0 : Math.round((100 * group.earned) / group.total);
+  }
+  return groups;
+}
+
 export function gradeForScore(score: number, settings: ProjectSettings): Grade {
   if (score >= settings.readyThreshold) return 'ready';
   if (score >= settings.almostThreshold) return 'almost';
   return 'not-ready';
+}
+
+/**
+ * The Ready grade's content gates (rubric v5, from the validation
+ * study in validation/VALIDATION.md). The weighted score ranks work
+ * and orders fixes, but the study showed a score at the ready line
+ * is not by itself readiness: half the judged-not-ready fixtures
+ * scored >= 80 on field completeness while missing the content that
+ * makes work startable. So Ready additionally requires the checks
+ * that define "startable and verifiable" for the issue's type:
+ * a substantial description for every type; acceptance criteria for
+ * non-bugs; documented reproduction for bugs (whose expected/actual
+ * behaviour is their acceptance bar). A gate only blocks when its
+ * check is enabled and failed — a project that switches a check off
+ * in settings has made that call itself. Returns the blocking check,
+ * or null when no gate blocks.
+ *
+ * The bug test is the presence of a repro-steps result: that check
+ * returns null for every non-bug type, so a scored bug carries one
+ * and a scored story never does. Working from the checks alone lets
+ * every surface that re-derives a grade from a stored record (panel,
+ * dashboard, actions) apply the identical gate.
+ */
+export function readyGateBlocker(checks: CheckResult[]): CheckId | null {
+  const byId = new Map(checks.map((check) => [check.id, check]));
+  const failed = (id: CheckId): boolean => {
+    const check = byId.get(id);
+    return check !== undefined && !check.passed;
+  };
+  if (failed('description')) return 'description';
+  if (byId.has('repro-steps')) {
+    if (failed('repro-steps')) return 'repro-steps';
+    return null;
+  }
+  if (failed('acceptance-criteria')) return 'acceptance-criteria';
+  return null;
+}
+
+/**
+ * The grade for a score under the current thresholds, with the Ready
+ * content gates applied. Every surface that derives a grade — fresh
+ * scoring, the panel, dashboard aggregates, the Rovo actions — goes
+ * through here so they can never disagree about what Ready means.
+ */
+export function gradeWithGate(
+  score: number,
+  checks: CheckResult[],
+  settings: ProjectSettings,
+): { grade: Grade; gradeGate: CheckId | null } {
+  const grade = gradeForScore(score, settings);
+  if (grade !== 'ready') return { grade, gradeGate: null };
+  const blocker = readyGateBlocker(checks);
+  return blocker !== null
+    ? { grade: 'almost', gradeGate: blocker }
+    : { grade, gradeGate: null };
 }
 
 /**
@@ -659,10 +786,12 @@ export function scoreIssue(
     0,
   );
   const score = totalWeight === 0 ? 0 : Math.round((100 * earnedWeight) / totalWeight);
+  const { grade, gradeGate } = gradeWithGate(score, checks, settings);
   return {
     issueKey: issue.key,
     score,
-    grade: gradeForScore(score, settings),
+    grade,
+    gradeGate,
     checks,
   };
 }

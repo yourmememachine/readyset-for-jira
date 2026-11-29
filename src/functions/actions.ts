@@ -21,7 +21,7 @@
  */
 import { computeProjectStats, isOpen } from '../lib/aggregate';
 import { getVisibleIssueKeys } from '../lib/jira';
-import { gradeForScore, projectedScoreIfFixed } from '../lib/rubric';
+import { gradeWithGate, projectedScoreIfFixed } from '../lib/rubric';
 import type { ScanStatus } from '../lib/store';
 import type { CheckResult, Grade, StoredScore } from '../lib/types';
 import { canBrowseProject, requireValidProjectKey, type ResolverDeps } from './resolver';
@@ -108,7 +108,7 @@ export async function fetchIssueReadiness(
     summary: record.summary,
     statusName: record.statusName,
     score: record.score,
-    grade: gradeForScore(record.score, settings),
+    grade: gradeWithGate(record.score, record.checks, settings).grade,
     checks: record.checks.map((check) => ({
       id: check.id,
       label: check.label,

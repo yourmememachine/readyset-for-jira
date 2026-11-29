@@ -35,7 +35,7 @@ import {
   type JiraAdapter,
   type JiraFieldMap,
 } from '../lib/jira';
-import { gradeForScore, scoreIssue } from '../lib/rubric';
+import { gradeWithGate, scoreIssue } from '../lib/rubric';
 import { RUBRIC_VERSION } from '../lib/rubric-config';
 import {
   normalizeSettings,
@@ -44,6 +44,7 @@ import {
   type ScoreStore,
 } from '../lib/store';
 import type {
+  CheckId,
   CheckResult,
   Grade,
   NormalizedIssue,
@@ -74,6 +75,8 @@ export interface IssuePanelPayload {
   statusName: string;
   score: number;
   grade: Grade;
+  /** The content gate capping the grade below Ready (rubric v5), or null. */
+  gradeGate: CheckId | null;
   checks: CheckResult[];
   computedAt: string;
   fromCache: boolean;
@@ -381,7 +384,7 @@ export async function syncScoreProperty(
   try {
     await deps.jira.setScoreProperty(record.issueKey, {
       score: record.score,
-      grade: gradeForScore(record.score, settings),
+      grade: gradeWithGate(record.score, record.checks, settings).grade,
       updatedAt: record.computedAt,
     });
     return true;
@@ -408,6 +411,7 @@ function excludedPanelPayload(
     statusName,
     score: 0,
     grade: 'not-ready' as Grade,
+    gradeGate: null,
     checks: [],
     computedAt: (deps.now ? deps.now() : new Date()).toISOString(),
     fromCache: false,
@@ -417,14 +421,17 @@ function excludedPanelPayload(
 }
 
 function panelPayload(record: StoredScore, settings: ProjectSettings, fromCache: boolean): IssuePanelPayload {
+  // Grade is re-derived against current thresholds so a threshold edit
+  // is reflected even on a cached score — through the same gate the
+  // fresh score used, so the two can never disagree about Ready.
+  const { grade, gradeGate } = gradeWithGate(record.score, record.checks, settings);
   return {
     issueKey: record.issueKey,
     summary: record.summary,
     statusName: record.statusName,
     score: record.score,
-    // Grade is re-derived against current thresholds so a threshold edit
-    // is reflected even on a cached score.
-    grade: gradeForScore(record.score, settings),
+    grade,
+    gradeGate,
     checks: record.checks,
     computedAt: record.computedAt,
     fromCache,

@@ -19,8 +19,20 @@ import type { CheckId, ProjectSettings } from './types';
  * scaffolding. The bump also invalidates every cached LLM draft —
  * deliberate: drafts parsed under the old extra-section tolerance
  * may carry sections the new parser drops.
+ * v5 (validation pass): every check is stamped with its group —
+ * Actionability (the issue's own content) vs Planning completeness
+ * (the fields around it) — and the breakdown reports a subtotal per
+ * group. The 36-fixture validation study (validation/VALIDATION.md)
+ * then showed the weights were not the problem — half the
+ * judged-not-ready fixtures still crossed the ready line on field
+ * completeness — so v5 also adds content gates to the Ready grade
+ * (description for all types, criteria for non-bugs, reproduction
+ * for bugs; see readyGateBlocker), fixes the repro extractor to stop
+ * at a criteria heading, and makes the confession filter follow
+ * wrapped lines. Round 2 of the study: 36/36 agreement, zero false
+ * readies, zero false not-readies.
  */
-export const RUBRIC_VERSION = '4';
+export const RUBRIC_VERSION = '5';
 
 /**
  * Rubric weights (DESIGN.md §5.3). Sum of all weights = 100. When a check
@@ -39,6 +51,33 @@ export const CHECK_WEIGHTS: Record<CheckId, number> = {
   'summary-quality': 5,
   'due-date': 5,
   'repro-steps': 10,
+};
+
+/**
+ * Which kind of readiness each check measures (rubric v5). Content
+ * checks — what the issue itself says — are Actionability; field and
+ * tracking checks — how the work is scheduled and owned — are
+ * Planning completeness. Under the default weights Planning sums to
+ * 45 of 100, which is exactly why the breakdown now shows the two
+ * subtotals separately instead of letting them blend into one number.
+ */
+export const CHECK_GROUPS: Record<CheckId, import('./types').CheckGroup> = {
+  description: 'actionability',
+  'acceptance-criteria': 'actionability',
+  estimate: 'planning',
+  priority: 'planning',
+  assignee: 'planning',
+  'labels-or-components': 'planning',
+  'linked-work': 'planning',
+  'no-placeholders': 'actionability',
+  'summary-quality': 'actionability',
+  'due-date': 'planning',
+  'repro-steps': 'actionability',
+};
+
+export const CHECK_GROUP_LABELS: Record<import('./types').CheckGroup, string> = {
+  actionability: 'Actionability — can someone start and verify this?',
+  planning: 'Planning completeness — is it scheduled, owned and tracked?',
 };
 
 export const CHECK_LABELS: Record<CheckId, string> = {

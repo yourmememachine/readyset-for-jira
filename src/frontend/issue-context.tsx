@@ -36,7 +36,9 @@ import ForgeReconciler, {
 } from '@forge/react';
 import type { ApplyPayload, ImprovePayload, SummaryImprovePayload } from '../functions/improver';
 import type { IssuePanelPayload } from '../functions/resolver';
-import { nextFixFor, projectedScoreIfFixed } from '../lib/rubric';
+import { groupSubtotals, nextFixFor, projectedScoreIfFixed } from '../lib/rubric';
+import { CHECK_GROUP_LABELS, CHECK_LABELS } from '../lib/rubric-config';
+import type { CheckGroup } from '../lib/types';
 import type { ImproveMode, ScoreHistoryEntry } from '../lib/types';
 import {
   applyFailed,
@@ -565,26 +567,47 @@ function IssueContextApp() {
           </Lozenge>
         </Inline>
         <ProgressBar value={data.score / 100} />
+        {data.gradeGate ? (
+          <Text>
+            Almost, not Ready: at this score Ready also requires{' '}
+            {CHECK_LABELS[data.gradeGate].toLowerCase()} — see the failing check below.
+          </Text>
+        ) : null}
         {historyLine(data.history)}
         {nextFix && nextFixProjected !== null ? (
           <SectionMessage title={`Fix this next: ${nextFix.label} (+${nextFixProjected - data.score} pts → ${nextFixProjected})`} appearance="information">
             <Text>{nextFix.fixHint}</Text>
           </SectionMessage>
         ) : null}
-        <Stack space="space.100">
-          {data.checks.map((check) => (
-            <Box key={check.id}>
-              <Inline space="space.100" alignBlock="center">
-                <Lozenge appearance={check.passed ? 'success' : 'removed'}>
-                  {check.passed ? 'Pass' : 'Fix'}
-                </Lozenge>
-                <Text weight="bold">{check.label}</Text>
-                <Text>({check.weight} pts)</Text>
-              </Inline>
-              <Text>{check.detail}</Text>
-              {!check.passed && check.fixHint ? <Text>{check.fixHint}</Text> : null}
-            </Box>
-          ))}
+        <Stack space="space.200">
+          {(['actionability', 'planning'] as CheckGroup[]).map((group) => {
+            const subtotal = groupSubtotals(data.checks)[group];
+            const groupChecks = data.checks.filter((check) => check.group === group);
+            if (groupChecks.length === 0) return null;
+            return (
+              <Stack key={group} space="space.100">
+                <Inline space="space.100" alignBlock="center">
+                  <Heading size="small">{CHECK_GROUP_LABELS[group]}</Heading>
+                  <Lozenge appearance={subtotal.percent >= 80 ? 'success' : 'inprogress'}>
+                    {subtotal.earned}/{subtotal.total} pts
+                  </Lozenge>
+                </Inline>
+                {groupChecks.map((check) => (
+                  <Box key={check.id}>
+                    <Inline space="space.100" alignBlock="center">
+                      <Lozenge appearance={check.passed ? 'success' : 'removed'}>
+                        {check.passed ? 'Pass' : 'Fix'}
+                      </Lozenge>
+                      <Text weight="bold">{check.label}</Text>
+                      <Text>({check.weight} pts)</Text>
+                    </Inline>
+                    <Text>{check.detail}</Text>
+                    {!check.passed && check.fixHint ? <Text>{check.fixHint}</Text> : null}
+                  </Box>
+                ))}
+              </Stack>
+            );
+          })}
         </Stack>
         <ImproveSection
           issueKey={issueKey}

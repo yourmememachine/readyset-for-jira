@@ -16,6 +16,7 @@ function record(
     statusCategory,
     score,
     grade: 'not-ready',
+    gradeGate: null,
     checks: [],
     issueUpdated: '2026-11-17T10:00:00.000Z',
     computedAt: '2026-11-17T10:05:00.000Z',

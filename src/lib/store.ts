@@ -395,7 +395,13 @@ export class ScoreStore {
   }
 
   async getScore(issueKey: string): Promise<StoredScore | undefined> {
-    return this.kv.get<StoredScore>(scoreKey(issueKey));
+    const record = await this.kv.get<StoredScore>(scoreKey(issueKey));
+    // Records written before rubric v5 have no gradeGate; normalize
+    // on read so consumers never see undefined. (They are re-saved
+    // with the field on the next recompute in any case, and the
+    // settings fingerprint already forces recomputation on upgrade.)
+    if (record && record.gradeGate === undefined) record.gradeGate = null;
+    return record;
   }
 
   /**
@@ -453,6 +459,9 @@ export class ScoreStore {
     const records = await Promise.all(
       issueKeys.map((issueKey) => this.kv.get<StoredScore>(scoreKey(issueKey))),
     );
+    for (const record of records) {
+      if (record && record.gradeGate === undefined) record.gradeGate = null;
+    }
     return records.filter(
       (record): record is StoredScore =>
         record !== undefined && record.projectKey === projectKey,

@@ -64,6 +64,7 @@ function record(issueKey: string, projectKey: string, score = 90): StoredScore {
     statusCategory: 'new',
     score,
     grade: 'ready',
+    gradeGate: null,
     checks: [],
     issueUpdated: '2026-11-17T10:00:00.000Z',
     computedAt: '2026-11-17T10:05:00.000Z',

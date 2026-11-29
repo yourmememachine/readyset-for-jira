@@ -57,8 +57,20 @@ export interface NormalizedIssue {
   updated: string;
 }
 
+/**
+ * What a check measures (validation pass, rubric v5). Actionability =
+ * can an engineer start this work and verify it is done (the content of
+ * the issue itself). Planning = is the work scheduled, owned and
+ * tracked (the fields around it). The score stays one number; the
+ * groups exist so the breakdown shows WHICH kind of readiness is
+ * missing instead of letting field-filling masquerade as readiness.
+ */
+export type CheckGroup = 'actionability' | 'planning';
+
 export interface CheckResult {
   id: CheckId;
+  /** Which kind of readiness this check measures. */
+  group: CheckGroup;
   label: string;
   /** Points this check contributes when passed. */
   weight: number;
@@ -74,6 +86,13 @@ export interface ReadinessScore {
   /** 0–100, renormalized over the checks that are enabled. */
   score: number;
   grade: Grade;
+  /**
+   * The content gate that capped this grade below Ready (rubric v5),
+   * or null. The score is the score; the grade additionally requires
+   * the checks that define "startable and verifiable" for the issue
+   * type — see readyGateBlocker in rubric.ts and validation/.
+   */
+  gradeGate: CheckId | null;
   checks: CheckResult[];
 }
 
