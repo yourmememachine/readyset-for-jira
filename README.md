@@ -15,6 +15,34 @@ stays in Forge storage on Atlassian.
 - **Demo video:** https://youtu.be/DUy9v5RxW9A (2:50)
 - **Installation link:** https://developer.atlassian.com/console/install/58468b0b-6f97-4b8b-adb7-8934eebea77c?signature=AYABeDOjyX7%2Fnf1iHBPkSJXf2wcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBn%2BeTrsmAXZ3lIcC2c6MfOgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLNAlB9iBxexu3jTuAIBEIA7e152vtDLkHk8BOmEtW%2FatIMqbSYDVFK%2FMH58IrhR2LR%2FDBHnxWbeDfmOSeXew6JZbHI4IEIwvRuD5s8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2BN4Xd4rjZJjYyvv4y584VAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMEWswBzJIxmJQS73kAgEQgDvydEXa5KFPoQrgWRxhai79jEvyYV3uN8LkNzHqZpfk1iKfB6vi1tDSHenRwiquYGLJzXgQ2RmeL5avlQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARjazB7XDQpK461CR%2BpO4J0AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw33ekAqL%2BN98NQ6t4CARCAO1RUJ8I1HVIpL14SccFIBWpwZ59R%2F6VmFw5Adgj0OlrzANaHvLfCIZar%2BKPfF%2B59f99pOPNyJLUgfEtxAgAAAAAMAAAQAAAAAAAAAAAAAAAAAK2tL3IzYVlTtBEP%2B2OO0gv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJv%2FhxcROuo7qibEAY6eNWsaD3%2BR8XEAHcoQxtgTCKxGT%2FjGNy1mCLNJXNXmIrDqW4zrdZhg%2FLzuXdMLkd08VvrgEA%3D&product=jira
 
+## Judge quick start
+
+- **Install:** the installation link above (site admin required). The
+  app asks for `read:jira-work`, `write:jira-work` and `storage:app`
+  — each is justified line by line under "Why each permission is
+  requested" below.
+- **Where things live:** a **ReadySet panel** on every issue (right
+  side of the issue view) and a **ReadySet — Project Readiness** page
+  in each project's navigation.
+- **First run:** open the project page once; that starts the initial
+  scan of the project's open issues. After that, scores stay fresh on
+  their own — issue edits rescore via event triggers, and a nightly
+  rescan sweeps every project.
+- **The loop to try:** open a weak issue → read its score and grouped
+  breakdown in the panel → **Improve description** → compare the
+  per-section diff and the **projected** score → **Apply** → read the
+  audit comment and the **actual** rescored value. That closed loop —
+  measure, explain, propose, apply, rescore — is the product.
+- **If the LLM is unavailable** on your site, Improve offers
+  deterministic template drafts instead; everything else, including
+  all scoring, never uses an LLM at all.
+- **What needs Rovo:** only the optional ReadySet Coach agent. The
+  Coach is declared in the manifest with five read-only actions over
+  the stored scores, but it has **not yet been verified on a live
+  Rovo-enabled site**, so treat it as an optional extra; the panel,
+  dashboard, Improve and JQL search are the verified product and
+  need no Rovo.
+
 ## Install
 
 You need to be a **site admin** on the Jira Cloud site where you install
@@ -37,7 +65,9 @@ ReadySet.
 
 1. **See a score.** Open any issue and look at the ReadySet panel: the
    score, the grade (**Ready** 80+, **Almost** 60–79, **Not ready** below
-   60), and a per-check list where every failure has a one-line fix.
+   60 — with Ready additionally gated on the content checks below), and
+   a per-check list, grouped into Actionability and Planning
+   completeness, where every failure has a one-line fix.
 2. **Improve a weak issue.** Pick an issue with a thin description, click
    **Improve description**, review the draft (Goal / Context /
    Acceptance criteria / Definition of done) with its per-section diff
@@ -103,6 +133,30 @@ project (see step 4 above); the defaults are:
 | Due date set (high priority) | 5 | Required only for Highest/High priority; passes as not-applicable otherwise (a deliberate choice: low-priority work shouldn't lose points for lacking a deadline, and renormalizing would make scores incomparable across priorities) |
 | Steps to reproduce documented | 10 | **Bug-type issues only** (Bug / Defect / Incident): a steps-to-reproduce section with a meaningful body, or an Expected/Actual pairing. Excluded from the denominator for every other issue type |
 
+**Two groups, not one blended number.** The checks split into
+**Actionability** — the issue's own content: description, acceptance
+criteria, no placeholders, summary quality, and (for bugs) repro
+steps; 55 of 100 points — and **Planning completeness** — the fields
+around the work: estimate, assignee, links, priority, labels, due
+date; 45 of 100. The panel reports a subtotal per group, so a ticket
+that is fully scheduled but impossible to start reads as exactly
+that, instead of as one reassuring average.
+
+**Ready is gated, not just scored.** A 36-fixture validation study
+(`validation/VALIDATION.md`, kept as a permanent test) measured the
+rubric against independent readiness judgements and found the
+failure mode the groups predict: issues crossing the 80-point ready
+line on field completeness while missing the content that makes
+work startable — no criteria, a noise description, an
+unreproducible bug. The weights were not the problem, so they were
+kept; instead, the **Ready** grade now also requires the content
+gates: a substantial description for every type, acceptance
+criteria for non-bugs, and documented reproduction for bugs. A
+gated issue keeps its score, shows as Almost, and the panel names
+the blocking check. After the gates, the study agrees with the
+independent judgements on 36 of 36 fixtures, with zero false
+readies.
+
 ## How ReadySet works
 
 Every time an issue is created or edited, ReadySet scores it against a
@@ -167,7 +221,10 @@ scratch workflow before attaching one to a live transition.
 On Rovo-enabled sites, the **ReadySet Coach** agent answers questions
 ("what should we fix first in this sprint?", "why does ABC-123 score
 higher than ABC-124?") from the same stored scores via five read-only
-actions.
+actions. Honest status: the Coach is manifest-declared and its actions
+are unit-tested against stored scores, but it has not yet been run on
+a live Rovo-enabled site — it is an optional extra, not part of the
+verified core.
 
 ## Architecture
 
@@ -240,14 +297,17 @@ npm run typecheck   # tsc --noEmit
 npm run lint:manifest
 ```
 
-**Tests: 272 passing across 14 files** — the rubric (fixture issues with
+**Tests: 345 passing across 17 files** — the rubric (fixture issues with
 hand-computed scores: fully specified = exactly 100, empty = 15, messy =
 20), handlers (including a 150-issue pagination run and checkpoint resume
 across projects), the Improve flows (LLM draft, template fallback lifting
 the messy fixture 20 → exactly 60, stale-draft refusal, Apply's write +
 comment + rescore, acceptance-criteria-only merges, summary drafts,
-Improve & Assign), the Coach actions, ADF handling, and a mocked-adapter
-suite pinning the REST URLs and error mapping.
+Improve & Assign), the Coach actions, ADF handling, a mocked-adapter
+suite pinning the REST URLs and error mapping, and the rubric
+validation study itself (`validation/`), which runs as a test and
+fails the suite if the rubric's agreement with independent readiness
+judgements ever regresses.
 
 The codebase went through repeated two-reviewer cross-review rounds in
 which the reviewers cross-critiqued each other's findings before fixes
