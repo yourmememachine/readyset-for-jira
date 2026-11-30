@@ -32,7 +32,7 @@ import type { CheckId, ProjectSettings } from './types';
  * wrapped lines. Round 2 of the study: 36/36 agreement, zero false
  * readies, zero false not-readies.
  */
-export const RUBRIC_VERSION = '5';
+export const RUBRIC_VERSION = '6';
 
 /**
  * Rubric weights (DESIGN.md §5.3). Sum of all weights = 100. When a check

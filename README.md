@@ -151,11 +151,16 @@ work startable — no criteria, a noise description, an
 unreproducible bug. The weights were not the problem, so they were
 kept; instead, the **Ready** grade now also requires the content
 gates: a substantial description for every type, acceptance
-criteria for non-bugs, and documented reproduction for bugs. A
+criteria for non-bugs, documented reproduction for bugs, and no
+unresolved TBD/TODO placeholder. A
 gated issue keeps its score, shows as Almost, and the panel names
 the blocking check. After the gates, the study agrees with the
 independent judgements on 36 of 36 fixtures, with zero false
-readies.
+readies. A second, blind study (`validation2/VALIDATION2.md`) put
+24 new issues in front of two independent reviewers who had never
+seen the rubric; it caught the one gate v5 was missing (the
+placeholder gate above), and after that fix the rubric agrees with
+the blind consensus on 21 of 24 with zero false readies.
 
 ## How ReadySet works
 
@@ -297,17 +302,17 @@ npm run typecheck   # tsc --noEmit
 npm run lint:manifest
 ```
 
-**Tests: 345 passing across 17 files** — the rubric (fixture issues with
+**Tests: 349 passing across 20 files** — the rubric (fixture issues with
 hand-computed scores: fully specified = exactly 100, empty = 15, messy =
 20), handlers (including a 150-issue pagination run and checkpoint resume
 across projects), the Improve flows (LLM draft, template fallback lifting
 the messy fixture 20 → exactly 60, stale-draft refusal, Apply's write +
 comment + rescore, acceptance-criteria-only merges, summary drafts,
 Improve & Assign), the Coach actions, ADF handling, a mocked-adapter
-suite pinning the REST URLs and error mapping, and the rubric
-validation study itself (`validation/`), which runs as a test and
-fails the suite if the rubric's agreement with independent readiness
-judgements ever regresses.
+suite pinning the REST URLs and error mapping, and both rubric
+validation studies (`validation/`, `validation2/`), which run as
+tests and fail the suite if the rubric's agreement with independent
+readiness judgements ever regresses.
 
 The codebase went through repeated review rounds in which every
 finding was challenged before fixes were accepted — the first round alone raised 39 findings, 31 fixed in

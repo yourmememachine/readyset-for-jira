@@ -721,7 +721,12 @@ export function gradeForScore(score: number, settings: ProjectSettings): Grade {
  * that define "startable and verifiable" for the issue's type:
  * a substantial description for every type; acceptance criteria for
  * non-bugs; documented reproduction for bugs (whose expected/actual
- * behaviour is their acceptance bar). A gate only blocks when its
+ * behaviour is their acceptance bar). Rubric v6 adds one more gate,
+ * from the blind study in validation2/VALIDATION2.md: an unresolved
+ * TBD/TODO placeholder is an open question about the work itself, so
+ * it blocks Ready at any score (two independent blind raters rejected
+ * a 90-point migration story on exactly that ground while v5 let it
+ * through). A gate only blocks when its
  * check is enabled and failed — a project that switches a check off
  * in settings has made that call itself. Returns the blocking check,
  * or null when no gate blocks.
@@ -739,6 +744,7 @@ export function readyGateBlocker(checks: CheckResult[]): CheckId | null {
     return check !== undefined && !check.passed;
   };
   if (failed('description')) return 'description';
+  if (failed('no-placeholders')) return 'no-placeholders';
   if (byId.has('repro-steps')) {
     if (failed('repro-steps')) return 'repro-steps';
     return null;
