@@ -12,7 +12,7 @@ questions from the same scores.
 Built on Atlassian Forge. No external backend, no API keys, and all data
 stays in Forge storage on Atlassian.
 
-- **Demo video:** https://youtu.be/DUy9v5RxW9A (2:50)
+- **Demo video:** https://youtu.be/M9fZ-VgkXuw (0:40)
 - **Installation link:** https://developer.atlassian.com/console/install/58468b0b-6f97-4b8b-adb7-8934eebea77c?signature=AYABeDOjyX7%2Fnf1iHBPkSJXf2wcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBn%2BeTrsmAXZ3lIcC2c6MfOgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLNAlB9iBxexu3jTuAIBEIA7e152vtDLkHk8BOmEtW%2FatIMqbSYDVFK%2FMH58IrhR2LR%2FDBHnxWbeDfmOSeXew6JZbHI4IEIwvRuD5s8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2BN4Xd4rjZJjYyvv4y584VAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMEWswBzJIxmJQS73kAgEQgDvydEXa5KFPoQrgWRxhai79jEvyYV3uN8LkNzHqZpfk1iKfB6vi1tDSHenRwiquYGLJzXgQ2RmeL5avlQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARjazB7XDQpK461CR%2BpO4J0AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw33ekAqL%2BN98NQ6t4CARCAO1RUJ8I1HVIpL14SccFIBWpwZ59R%2F6VmFw5Adgj0OlrzANaHvLfCIZar%2BKPfF%2B59f99pOPNyJLUgfEtxAgAAAAAMAAAQAAAAAAAAAAAAAAAAAK2tL3IzYVlTtBEP%2B2OO0gv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJv%2FhxcROuo7qibEAY6eNWsaD3%2BR8XEAHcoQxtgTCKxGT%2FjGNy1mCLNJXNXmIrDqW4zrdZhg%2FLzuXdMLkd08VvrgEA%3D&product=jira
 
 ## Judge quick start
@@ -309,9 +309,8 @@ validation study itself (`validation/`), which runs as a test and
 fails the suite if the rubric's agreement with independent readiness
 judgements ever regresses.
 
-The codebase went through repeated two-reviewer cross-review rounds in
-which the reviewers cross-critiqued each other's findings before fixes
-were accepted — the first round alone raised 39 findings, 31 fixed in
+The codebase went through repeated review rounds in which every
+finding was challenged before fixes were accepted — the first round alone raised 39 findings, 31 fixed in
 code — and every fix is pinned by a regression test named after its
 finding. The final feature set was then verified live on a real Jira
 site, which caught three further defects (an assignment call that
