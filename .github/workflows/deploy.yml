@@ -11,12 +11,13 @@ permissions:
 # Same non-interactive env recipe as the local deploys
 # (deploy notes on file): env auth, no stored
 # credentials, no interactive prompts. The API token lives only in the
-# FORGE_API_TOKEN repo secret; it is never printed or written to disk.
+# ATLASSIAN_API_TOKEN repo secret (mapped into FORGE_API_TOKEN below);
+# it is never printed or written to disk.
 env:
   XDG_CONFIG_HOME: /tmp/forge-config
   FORGE_DISABLE_ANALYTICS: "1"
-  FORGE_EMAIL: tdilip2501@gmail.com
-  FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+  FORGE_EMAIL: ${{ secrets.ATLASSIAN_EMAIL }}
+  FORGE_API_TOKEN: ${{ secrets.ATLASSIAN_API_TOKEN }}
 
 jobs:
   deploy:
