@@ -905,9 +905,15 @@ export function readyGateBlocker(checks: CheckResult[]): CheckId | null {
  * not a prerequisite for starting otherwise executable work.
  * Below Ready, the score bands still separate Almost from
  * Not ready. gradeGate names the blocker: the content gate when
- * one fires, otherwise the first failing Actionability check when
- * the score alone would have graded Ready (below that band the
- * grade explains itself).
+ * one fires, otherwise the first failing applicable Actionability
+ * check on an Almost issue.
+ *
+ * Applicability mirrors the gates: for bug-type issues (a
+ * repro-steps check is present) the reproduction is the
+ * definition of done, so the acceptance-criteria check — which
+ * still runs and still costs its points — is not mandatory for
+ * the grade. A bug is not unstartable for lacking a criteria
+ * section it was never asked to carry.
  */
 export function gradeWithGate(
   score: number,
@@ -915,8 +921,12 @@ export function gradeWithGate(
   settings: ProjectSettings,
 ): { grade: Grade; gradeGate: CheckId | null } {
   const gate = readyGateBlocker(checks);
+  const isBugType = checks.some((check) => check.id === 'repro-steps');
   const failingActionability = checks.find(
-    (check) => check.group === 'actionability' && !check.passed,
+    (check) =>
+      check.group === 'actionability' &&
+      !check.passed &&
+      !(isBugType && check.id === 'acceptance-criteria'),
   );
   if (gate === null && failingActionability === undefined) {
     return { grade: 'ready', gradeGate: null };

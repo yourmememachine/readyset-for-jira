@@ -204,6 +204,32 @@ describe('v7 — grade decoupled from planning completeness', () => {
     expect(scored.grade).not.toBe('ready');
   });
 
+  it('a bug with full reproduction and no criteria section is Ready', () => {
+    const scored = scoreIssue(
+      makeIssue({
+        issueType: 'Bug',
+        descriptionText: [
+          'Finance reports that downloaded invoice PDFs occasionally show a',
+          'total one cent lower than the same invoice on screen, which breaks',
+          'their reconciliation export.',
+          '',
+          'Steps to reproduce:',
+          '1. Create an invoice with three line items priced 10.10, 20.20 and 30.30, tax 20 percent.',
+          '2. Open the invoice on screen: the total reads 72.72.',
+          '3. Download the PDF: the total reads 72.71.',
+          '',
+          'Expected: the PDF total equals the on-screen total for every invoice.',
+          'Actual: the PDF rounds each line before summing, the screen rounds after summing.',
+        ].join('\n'),
+      }),
+      DEFAULT_SETTINGS,
+    );
+    expect(
+      scored.checks.find((c) => c.id === 'acceptance-criteria')?.passed,
+    ).toBe(false);
+    expect(scored.grade).toBe('ready');
+  });
+
   it('a high score with an unresolved placeholder is not Ready', () => {
     const scored = scoreIssue(
       makeIssue({
