@@ -1,0 +1,128 @@
+{
+  "raters": {
+    "claudeReady": 33,
+    "gptReady": 33,
+    "geminiReady": 0
+  },
+  "pairwiseAgreement": {
+    "claude-gpt": 0.9666666666666667,
+    "claude-gemini": 0.45,
+    "gpt-gemini": 0.45
+  },
+  "fleissKappa": 0.187,
+  "consensusReady": 32,
+  "v6Ready": 11,
+  "v6VsConsensus": {
+    "agreement": 0.65,
+    "agree": 39,
+    "falseReady": 0,
+    "falseReadyDenominator": 28,
+    "falseReadyWilson95": [
+      0,
+      0.121
+    ],
+    "falseNotReady": 21,
+    "falseNotReadyDenominator": 32,
+    "falseNotReadyWilson95": [
+      0.483,
+      0.796
+    ]
+  },
+  "byCategory": {
+    "clearly-ready": {
+      "n": 10,
+      "consensusReady": 10,
+      "v6Ready": 10,
+      "agree": 10
+    },
+    "clearly-not-ready": {
+      "n": 10,
+      "consensusReady": 0,
+      "v6Ready": 0,
+      "agree": 10
+    },
+    "missing-ac": {
+      "n": 8,
+      "consensusReady": 8,
+      "v6Ready": 0,
+      "agree": 0
+    },
+    "unresolved-tbd": {
+      "n": 8,
+      "consensusReady": 1,
+      "v6Ready": 0,
+      "agree": 7
+    },
+    "bug-inadequate-repro": {
+      "n": 6,
+      "consensusReady": 0,
+      "v6Ready": 0,
+      "agree": 6
+    },
+    "admin-incomplete": {
+      "n": 6,
+      "consensusReady": 6,
+      "v6Ready": 0,
+      "agree": 0
+    },
+    "spike-unusual": {
+      "n": 6,
+      "consensusReady": 4,
+      "v6Ready": 0,
+      "agree": 2
+    },
+    "multilingual-adversarial": {
+      "n": 6,
+      "consensusReady": 3,
+      "v6Ready": 1,
+      "agree": 4
+    }
+  },
+  "consensusReadyIds": [
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S3-09",
+    "S3-10",
+    "S3-21",
+    "S3-22",
+    "S3-23",
+    "S3-24",
+    "S3-25",
+    "S3-26",
+    "S3-27",
+    "S3-28",
+    "S3-36",
+    "S3-43",
+    "S3-44",
+    "S3-45",
+    "S3-46",
+    "S3-47",
+    "S3-48",
+    "S3-49",
+    "S3-51",
+    "S3-52",
+    "S3-53",
+    "S3-55",
+    "S3-56",
+    "S3-60"
+  ],
+  "v6ReadyIds": [
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S3-09",
+    "S3-10",
+    "S3-60"
+  ]
+}
