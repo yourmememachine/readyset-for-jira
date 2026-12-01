@@ -1,0 +1,143 @@
+{
+  "raters": {
+    "claudeReady": 34,
+    "gptReady": 32,
+    "geminiReady": 33
+  },
+  "pairwiseAgreement": {
+    "claude-gpt": 0.9666666666666667,
+    "claude-gemini": 0.9833333333333333,
+    "gpt-gemini": 0.9833333333333333
+  },
+  "fleissKappa": 0.955,
+  "consensusReady": 33,
+  "v7Ready": 25,
+  "v7VsConsensus": {
+    "agreement": 0.8333333333333334,
+    "agree": 50,
+    "falseReady": 1,
+    "falseReadyDenominator": 27,
+    "falseReadyWilson95": [
+      0.007,
+      0.183
+    ],
+    "falseNotReady": 9,
+    "falseNotReadyDenominator": 33,
+    "falseNotReadyWilson95": [
+      0.151,
+      0.442
+    ]
+  },
+  "byCategory": {
+    "clearly-ready": {
+      "n": 10,
+      "consensusReady": 10,
+      "v7Ready": 10,
+      "agree": 10
+    },
+    "clearly-not-ready": {
+      "n": 10,
+      "consensusReady": 0,
+      "v7Ready": 0,
+      "agree": 10
+    },
+    "missing-ac": {
+      "n": 8,
+      "consensusReady": 8,
+      "v7Ready": 0,
+      "agree": 0
+    },
+    "unresolved-tbd": {
+      "n": 8,
+      "consensusReady": 0,
+      "v7Ready": 1,
+      "agree": 7
+    },
+    "bug-inadequate-repro": {
+      "n": 6,
+      "consensusReady": 0,
+      "v7Ready": 0,
+      "agree": 6
+    },
+    "admin-incomplete": {
+      "n": 6,
+      "consensusReady": 6,
+      "v7Ready": 6,
+      "agree": 6
+    },
+    "spike-unusual": {
+      "n": 6,
+      "consensusReady": 4,
+      "v7Ready": 4,
+      "agree": 6
+    },
+    "multilingual-adversarial": {
+      "n": 6,
+      "consensusReady": 5,
+      "v7Ready": 4,
+      "agree": 5
+    }
+  },
+  "consensusReadyIds": [
+    "C5-01",
+    "C5-02",
+    "C5-03",
+    "C5-04",
+    "C5-05",
+    "C5-06",
+    "C5-07",
+    "C5-08",
+    "C5-09",
+    "C5-10",
+    "C5-21",
+    "C5-22",
+    "C5-23",
+    "C5-24",
+    "C5-25",
+    "C5-26",
+    "C5-27",
+    "C5-28",
+    "C5-43",
+    "C5-44",
+    "C5-45",
+    "C5-46",
+    "C5-47",
+    "C5-48",
+    "C5-49",
+    "C5-51",
+    "C5-52",
+    "C5-53",
+    "C5-55",
+    "C5-56",
+    "C5-57",
+    "C5-59",
+    "C5-60"
+  ],
+  "v7ReadyIds": [
+    "C5-01",
+    "C5-02",
+    "C5-03",
+    "C5-04",
+    "C5-05",
+    "C5-06",
+    "C5-07",
+    "C5-08",
+    "C5-09",
+    "C5-10",
+    "C5-35",
+    "C5-43",
+    "C5-44",
+    "C5-45",
+    "C5-46",
+    "C5-47",
+    "C5-48",
+    "C5-49",
+    "C5-51",
+    "C5-52",
+    "C5-53",
+    "C5-55",
+    "C5-56",
+    "C5-59",
+    "C5-60"
+  ]
+}
