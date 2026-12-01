@@ -572,7 +572,7 @@ function IssueContextApp() {
         <ProgressBar value={data.score / 100} />
         {data.gradeGate ? (
           <Text>
-            Almost, not Ready: Ready requires{' '}
+            {data.grade === 'almost' ? 'Almost, not Ready' : 'Not Ready'}: Ready requires{' '}
             {CHECK_LABELS[data.gradeGate].toLowerCase()} — see the failing check below.
           </Text>
         ) : null}
