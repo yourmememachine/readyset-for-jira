@@ -3,10 +3,28 @@ import { computeProjectStats } from '../src/lib/aggregate';
 import { DEFAULT_SETTINGS } from '../src/lib/rubric-config';
 import type { ProjectSettings, StoredScore } from '../src/lib/types';
 
+/** Minimal check arrays: a record whose content is complete, and
+ *  one blocked on missing acceptance criteria. Rubric v7 derives
+ *  grades from the stored checks, so the stubs carry them. */
+function completeChecks(): StoredScore['checks'] {
+  return [
+    { id: 'description', group: 'actionability', label: 'Description', weight: 25, passed: true, detail: '', fixHint: '' },
+    { id: 'acceptance-criteria', group: 'actionability', label: 'Acceptance criteria', weight: 10, passed: true, detail: '', fixHint: '' },
+  ];
+}
+
+function blockedChecks(): StoredScore['checks'] {
+  return [
+    { id: 'description', group: 'actionability', label: 'Description', weight: 25, passed: true, detail: '', fixHint: '' },
+    { id: 'acceptance-criteria', group: 'actionability', label: 'Acceptance criteria', weight: 10, passed: false, detail: '', fixHint: '' },
+  ];
+}
+
 function record(
   issueKey: string,
   score: number,
   statusCategory = 'new',
+  checks: StoredScore['checks'] = completeChecks(),
 ): StoredScore {
   return {
     issueKey,
@@ -17,7 +35,7 @@ function record(
     score,
     grade: 'not-ready',
     gradeGate: null,
-    checks: [],
+    checks,
     issueUpdated: '2026-11-17T10:00:00.000Z',
     computedAt: '2026-11-17T10:05:00.000Z',
     settingsFingerprint: 'fp',
@@ -40,7 +58,7 @@ describe('computeProjectStats', () => {
   it('computes average, percent ready and grade counts over open issues', () => {
     const stats = computeProjectStats(
       'RS',
-      [record('RS-1', 100), record('RS-2', 90), record('RS-3', 20)],
+      [record('RS-1', 100), record('RS-2', 90), record('RS-3', 20, 'new', blockedChecks())],
       DEFAULT_SETTINGS,
     );
     expect(stats.openScored).toBe(3);
@@ -76,11 +94,29 @@ describe('computeProjectStats', () => {
     ]);
   });
 
-  it('re-buckets grades against current thresholds, including in worst offenders', () => {
+  it('re-derives grades from stored checks; thresholds split only Almost from Not ready', () => {
+    // Rubric v7: a content-complete record stays Ready whatever the
+    // readyThreshold says — the dashboard derives the grade from
+    // the stored checks, not the score.
     const strict: ProjectSettings = { ...DEFAULT_SETTINGS, readyThreshold: 95 };
-    const stats = computeProjectStats('RS', [record('RS-1', 90)], strict);
-    expect(stats.counts).toEqual({ ready: 0, almost: 1, 'not-ready': 0 });
-    expect(stats.worstOffenders[0]?.grade).toBe('almost');
-    expect(stats.percentReady).toBe(0);
+    const complete = computeProjectStats('RS', [record('RS-1', 90)], strict);
+    expect(complete.counts).toEqual({ ready: 1, almost: 0, 'not-ready': 0 });
+    expect(complete.percentReady).toBe(100);
+    // A content-blocked record is Almost at the default
+    // almostThreshold and Not ready under a stricter one, in the
+    // counts and in worst offenders alike.
+    const blockedDefault = computeProjectStats(
+      'RS',
+      [record('RS-2', 90, 'new', blockedChecks())],
+      DEFAULT_SETTINGS,
+    );
+    expect(blockedDefault.counts).toEqual({ ready: 0, almost: 1, 'not-ready': 0 });
+    const blockedStrict = computeProjectStats(
+      'RS',
+      [record('RS-2', 90, 'new', blockedChecks())],
+      { ...DEFAULT_SETTINGS, readyThreshold: 95, almostThreshold: 92 },
+    );
+    expect(blockedStrict.counts).toEqual({ ready: 0, almost: 0, 'not-ready': 1 });
+    expect(blockedStrict.worstOffenders[0]?.grade).toBe('not-ready');
   });
 });

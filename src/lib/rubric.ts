@@ -76,6 +76,73 @@ function matchAcHeading(line: string): { inline: string } | null {
   if (md) return { inline: md[1] ?? '' };
   const plain = line.match(AC_HEADING_PLAIN_RE);
   if (plain) return { inline: plain[1] ?? '' };
+  return matchLocalizedHeading(line, LOCALIZED_AC_PHRASES);
+}
+
+/**
+ * Rubric v7: criteria headings in French, German and Spanish count
+ * too — a language difference must not make valid evidence
+ * disappear. Matching runs on a normalized copy of the line
+ * (Unicode NFD, combining marks stripped, lowercased), so accents
+ * never decide the match; the heading must still be the whole
+ * label — line start, optional markdown hashes, the phrase, then
+ * end-of-line, an optional parenthetical, or a colon. A prose
+ * sentence that merely begins with the words is not a heading,
+ * the same discipline as the English shapes (B16). The inline
+ * body text is taken from the ORIGINAL line, after its first
+ * colon, so evidence keeps its original wording.
+ */
+const LOCALIZED_AC_PHRASES = [
+  'acceptance tests',
+  'definition of done',
+  "critères d'acceptation",
+  'critères de réussite',
+  'définition du terminé',
+  'akzeptanzkriterien',
+  'abnahmekriterien',
+  'criterios de aceptación',
+  'criterios de finalización',
+  'definición de terminado',
+];
+
+/** Rubric v7: deliverable headings for the spike/task equivalence. */
+const DELIVERABLE_PHRASES = [
+  'deliverable',
+  'expected deliverable',
+  'research deliverable',
+  'expected output',
+  'livrable',
+  'erwartetes ergebnis',
+  'resultado esperado',
+];
+
+function normalizeForHeading(line: string): string {
+  return line
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[‘’]/g, "'")
+    .toLowerCase()
+    .trim();
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchLocalizedHeading(
+  line: string,
+  phrases: string[],
+): { inline: string } | null {
+  const normalized = normalizeForHeading(line);
+  for (const phrase of phrases) {
+    const pattern = new RegExp(
+      String.raw`^#{0,6}\s*${escapeRegExp(normalizeForHeading(phrase))}(\s*\([^)]{1,40}\))?\s*(:\s*(.*))?$`,
+    );
+    if (pattern.test(normalized)) {
+      const colon = line.indexOf(':');
+      return { inline: colon >= 0 ? line.slice(colon + 1).trim() : '' };
+    }
+  }
   return null;
 }
 /** A markdown-style heading line (any level) — ends an AC section. */
@@ -175,22 +242,75 @@ function hasMeaningfulContent(text: string): boolean {
  * — one definition of "the AC section", owned by the rubric.
  */
 export function acceptanceCriteriaSectionBody(descriptionText: string): string | null {
+  return sectionBody(descriptionText, matchAcHeading);
+}
+
+/**
+ * Rubric v7: the Deliverable section of a task or spike, under the
+ * same section discipline as acceptance criteria. Returns its
+ * body, or null when there is no such section.
+ */
+export function deliverableSectionBody(descriptionText: string): string | null {
+  return sectionBody(descriptionText, (line) =>
+    matchLocalizedHeading(line, DELIVERABLE_PHRASES),
+  );
+}
+
+function sectionBody(
+  descriptionText: string,
+  matchHeading: (line: string) => { inline: string } | null,
+): string | null {
   const lines = descriptionText.split('\n');
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
-    const heading = matchAcHeading(line);
+    const heading = matchHeading(line);
     if (!heading) continue;
     const bodyLines: string[] = [];
     const inline = heading.inline.trim();
     if (inline) bodyLines.push(inline);
     for (let j = i + 1; j < lines.length; j += 1) {
       const next = lines[j] ?? '';
-      if (HEADING_LINE_RE.test(next) || matchAcHeading(next)) break;
+      if (HEADING_LINE_RE.test(next) || matchHeading(next)) break;
       bodyLines.push(next);
     }
     return bodyLines.join('\n').trim();
   }
   return null;
+}
+
+/**
+ * Tasks and spikes may define "done" as a deliverable (v7). A
+ * spike is recognised by its issue type or by a spike label —
+ * teams mark research work with either, and the normalized issue
+ * carries both signals.
+ */
+function deliverableEligible(issue: NormalizedIssue): boolean {
+  const type = issue.issueType.trim().toLowerCase();
+  if (type === 'task' || type.includes('spike')) return true;
+  return issue.labels.some((label) => label.trim().toLowerCase() === 'spike');
+}
+
+/**
+ * A deliverable statement must name something specific: an
+ * observable output, decision, artifact or finding. The bar is
+ * deliberately higher than the generic meaningful-content test —
+ * "Investigate notifications" (two content words) is a topic, not
+ * a deliverable.
+ */
+const DELIVERABLE_MIN_DISTINCT_TOKENS = 6;
+
+function hasSpecificDeliverable(body: string): boolean {
+  if (!hasMeaningfulContent(body)) return false;
+  const withoutMarkers = body
+    .replace(PLACEHOLDER_TOKEN_RE, ' ')
+    .replace(TO_DO_RE, ' ');
+  const distinctTokens = new Set(
+    withoutMarkers
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((token) => token.length >= 2),
+  );
+  return distinctTokens.size >= DELIVERABLE_MIN_DISTINCT_TOKENS;
 }
 
 function checkAcceptanceCriteria(issue: NormalizedIssue): CheckResult {
@@ -203,14 +323,31 @@ function checkAcceptanceCriteria(issue: NormalizedIssue): CheckResult {
       '',
     );
   }
-  const sectionBody = acceptanceCriteriaSectionBody(issue.descriptionText);
-  if (sectionBody !== null && hasMeaningfulContent(sectionBody)) {
+  const acSectionBody = acceptanceCriteriaSectionBody(issue.descriptionText);
+  if (acSectionBody !== null && hasMeaningfulContent(acSectionBody)) {
     return result(
       'acceptance-criteria',
       true,
       'Description contains an acceptance criteria section.',
       '',
     );
+  }
+  // Rubric v7: for tasks and research spikes, an explicit
+  // Deliverable section with specific content is an equivalent
+  // definition of done. Stories still require criteria; bugs
+  // still require reproduction steps. This is a structural
+  // alternative — a named section with a specific statement —
+  // not an inference from narrative prose.
+  if (deliverableEligible(issue)) {
+    const deliverableBody = deliverableSectionBody(issue.descriptionText);
+    if (deliverableBody !== null && hasSpecificDeliverable(deliverableBody)) {
+      return result(
+        'acceptance-criteria',
+        true,
+        'Description contains a deliverable section (accepted for tasks and spikes in place of acceptance criteria).',
+        '',
+      );
+    }
   }
   const mentioned = ACCEPTANCE_CRITERIA_RE.test(issue.descriptionText) || fieldText.length > 0;
   return result(
@@ -759,17 +896,36 @@ export function readyGateBlocker(checks: CheckResult[]): CheckId | null {
  * scoring, the panel, dashboard aggregates, the Rovo actions — goes
  * through here so they can never disagree about what Ready means.
  */
+/**
+ * Rubric v7: the grade is decoupled from the numeric score.
+ * Ready means the work can start and its completion is defined:
+ * every content gate passes AND every Actionability check passes.
+ * Planning completeness moves the score — and stays visible as
+ * planning gaps — but an estimate, an assignee or a priority is
+ * not a prerequisite for starting otherwise executable work.
+ * Below Ready, the score bands still separate Almost from
+ * Not ready. gradeGate names the blocker: the content gate when
+ * one fires, otherwise the first failing Actionability check when
+ * the score alone would have graded Ready (below that band the
+ * grade explains itself).
+ */
 export function gradeWithGate(
   score: number,
   checks: CheckResult[],
   settings: ProjectSettings,
 ): { grade: Grade; gradeGate: CheckId | null } {
-  const grade = gradeForScore(score, settings);
-  if (grade !== 'ready') return { grade, gradeGate: null };
-  const blocker = readyGateBlocker(checks);
-  return blocker !== null
-    ? { grade: 'almost', gradeGate: blocker }
-    : { grade, gradeGate: null };
+  const gate = readyGateBlocker(checks);
+  const failingActionability = checks.find(
+    (check) => check.group === 'actionability' && !check.passed,
+  );
+  if (gate === null && failingActionability === undefined) {
+    return { grade: 'ready', gradeGate: null };
+  }
+  const band = gradeForScore(score, settings);
+  const grade: Grade = band === 'not-ready' ? 'not-ready' : 'almost';
+  const gradeGate =
+    gate ?? (grade === 'almost' ? (failingActionability?.id ?? null) : null);
+  return { grade, gradeGate };
 }
 
 /**

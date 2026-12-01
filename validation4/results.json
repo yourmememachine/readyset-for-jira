@@ -5,10 +5,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-2",
@@ -16,10 +16,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-3",
@@ -27,10 +27,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-4",
@@ -38,10 +38,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-5",
@@ -49,10 +49,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-6",
@@ -60,10 +60,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-7",
@@ -71,10 +71,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-8",
@@ -82,10 +82,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-9",
@@ -93,10 +93,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-description-10",
@@ -104,10 +104,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "no-ac-1",
@@ -555,10 +555,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-2",
@@ -566,10 +566,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-3",
@@ -577,10 +577,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-4",
@@ -588,10 +588,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-5",
@@ -599,10 +599,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-6",
@@ -610,10 +610,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-7",
@@ -621,10 +621,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-8",
@@ -632,10 +632,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-9",
@@ -643,10 +643,10 @@
     "baseScore": 100,
     "mutatedScore": 60,
     "mutatedGrade": "almost",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "noise-content-10",
@@ -654,10 +654,10 @@
     "baseScore": 100,
     "mutatedScore": 55,
     "mutatedGrade": "not-ready",
-    "gradeGate": null,
+    "gradeGate": "description",
     "expectedGate": "description",
     "detected": true,
-    "gateCorrect": null
+    "gateCorrect": true
   },
   {
     "id": "filler-on-blocked-1",

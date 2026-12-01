@@ -39,8 +39,19 @@ import type { CheckId, ProjectSettings } from './types';
  * acceptance-criteria and reproduction gates. The regression test
  * pins both the unresolved and the resolved cases; the original
  * 36-fixture suite is unchanged and still passes 36/36.
+ * v7 (third validation study): the 60-fixture three-rater study in
+ * validation3/VALIDATION3.md — preregistered, and v6 did not meet
+ * its criteria (agreement 65%, false-not-ready 65.6%, false-ready
+ * zero) — showed the grade conflated planning completeness with
+ * readiness to start. v7 decouples them: Ready = every content
+ * gate passes AND every Actionability check passes; Planning
+ * moves the numeric score only. Criteria headings are recognised
+ * in French, German and Spanish as well as English, and tasks and
+ * spikes may define done through an explicit Deliverable section.
+ * Study 3 is a development set for these changes, not independent
+ * confirmation of them.
  */
-export const RUBRIC_VERSION = '6';
+export const RUBRIC_VERSION = '7';
 
 /**
  * Rubric weights (DESIGN.md §5.3). Sum of all weights = 100. When a check
@@ -135,6 +146,15 @@ export const PLACEHOLDER_PHRASES: readonly string[] = [
   'to be confirmed',
   'lorem ipsum',
   'placeholder text',
+  // Rubric v7: the same unresolved-decision markers in the other
+  // languages whose criteria headings the rubric recognises —
+  // crediting a language's criteria while missing its pending
+  // markers would wave through undecided scope (study 3, S3-59).
+  'pendiente:',
+  'por decidir',
+  'à décider',
+  'à déterminer',
+  'noch zu entscheiden',
 ];
 
 /**

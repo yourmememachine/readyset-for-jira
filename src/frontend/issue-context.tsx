@@ -537,6 +537,9 @@ function IssueContextApp() {
 
   const nextFix = nextFixFor(data.checks);
   const nextFixProjected = nextFix ? projectedScoreIfFixed(data.checks, nextFix.id) : null;
+  const planningGaps = data.checks.filter(
+    (check) => check.group === 'planning' && !check.passed,
+  );
 
   if (data.excluded) {
     return (
@@ -569,8 +572,14 @@ function IssueContextApp() {
         <ProgressBar value={data.score / 100} />
         {data.gradeGate ? (
           <Text>
-            Almost, not Ready: at this score Ready also requires{' '}
+            Almost, not Ready: Ready requires{' '}
             {CHECK_LABELS[data.gradeGate].toLowerCase()} — see the failing check below.
+          </Text>
+        ) : null}
+        {data.grade === 'ready' && planningGaps.length > 0 ? (
+          <Text>
+            Ready — the content is complete. Planning gaps:{' '}
+            {planningGaps.map((check) => CHECK_LABELS[check.id].toLowerCase()).join(', ')}.
           </Text>
         ) : null}
         {historyLine(data.history)}

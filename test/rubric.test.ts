@@ -330,10 +330,26 @@ describe('settings: toggles and thresholds', () => {
   });
 
   it('applies custom grade thresholds', () => {
+    // Rubric v7: thresholds no longer gate Ready — the grade is
+    // content-derived. A complete issue missing only an estimate
+    // (planning) is Ready even under a strict readyThreshold.
     const issue = makeIssue({ storyPoints: null, originalEstimateSeconds: null }); // scores 90
-    expect(scoreIssue(issue, settings({ readyThreshold: 95 })).grade).toBe('almost');
+    expect(scoreIssue(issue, settings({ readyThreshold: 95 })).grade).toBe('ready');
+    // Thresholds still split Almost from Not ready for issues whose
+    // content blocks Ready: the same blocked issue is Almost at the
+    // default almostThreshold and Not ready under a stricter one.
+    const blocked = makeIssue({
+      descriptionText: [
+        'Merchants integrating with the public API currently have no protection',
+        'against bursty client traffic, and a single noisy integration can degrade',
+        'latency for everyone on the platform. This work adds token-bucket rate',
+        'limiting to the gateway so each API key receives a fair, predictable',
+        'quota and the platform stays responsive under load.',
+      ].join('\n'),
+    });
+    expect(scoreIssue(blocked, settings({})).grade).toBe('almost');
     expect(
-      scoreIssue(issue, settings({ readyThreshold: 95, almostThreshold: 92 })).grade,
+      scoreIssue(blocked, settings({ readyThreshold: 95, almostThreshold: 92 })).grade,
     ).toBe('not-ready');
   });
 

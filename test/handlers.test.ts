@@ -345,7 +345,7 @@ describe('getProjectDashboard', () => {
     expect(dashboard.stats.openScored).toBe(3);
   });
 
-  it('re-buckets counts when thresholds change, without a rescan', async () => {
+  it('derives counts from stored checks when settings change, without a rescan', async () => {
     const { deps } = makeDeps([makeRawIssue(), makeRawIssueNoEstimate()]);
     await getProjectDashboard(deps, { projectKey: 'RS' });
     await saveSettings(deps, {
@@ -353,7 +353,11 @@ describe('getProjectDashboard', () => {
       settings: { ...DEFAULT_SETTINGS, readyThreshold: 95 },
     });
     const dashboard = await getProjectDashboard(deps, { projectKey: 'RS' });
-    expect(dashboard.stats.counts).toEqual({ ready: 1, almost: 1, 'not-ready': 0 });
+    // Rubric v7: both issues are content-complete — the one missing
+    // an estimate has a planning gap only — so both stay Ready even
+    // under a stricter readyThreshold; grades come from the stored
+    // checks, not the score.
+    expect(dashboard.stats.counts).toEqual({ ready: 2, almost: 0, 'not-ready': 0 });
   });
 
   it('scans an all-done project once, not on every dashboard open', async () => {
