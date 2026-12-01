@@ -31,6 +31,14 @@ import type { CheckId, ProjectSettings } from './types';
  * at a criteria heading, and makes the confession filter follow
  * wrapped lines. Round 2 of the study: 36/36 agreement, zero false
  * readies, zero false not-readies.
+ * v6 (blind validation study): the 24-fixture blind study in
+ * validation2/VALIDATION2.md identified a consensus false-ready —
+ * a migration story scored 90 despite an unresolved question about
+ * scope. The no-placeholders check now also blocks Ready when it is
+ * enabled and failed, alongside the existing description,
+ * acceptance-criteria and reproduction gates. The regression test
+ * pins both the unresolved and the resolved cases; the original
+ * 36-fixture suite is unchanged and still passes 36/36.
  */
 export const RUBRIC_VERSION = '6';
 
