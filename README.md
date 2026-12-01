@@ -64,8 +64,8 @@ ReadySet.
 ## Try it in 5 minutes
 
 1. **See a score.** Open any issue and look at the ReadySet panel: the
-   score, the grade (**Ready** 80+, **Almost** 60–79, **Not ready** below
-   60 — with Ready additionally gated on the content checks below), and
+   score, the grade (**Ready**, **Almost**, **Not ready** — Ready is
+   earned by content, not points: see the gates below), and
    a per-check list, grouped into Actionability and Planning
    completeness, where every failure has a one-line fix.
 2. **Improve a weak issue.** Pick an issue with a thin description, click
@@ -142,25 +142,47 @@ date; 45 of 100. The panel reports a subtotal per group, so a ticket
 that is fully scheduled but impossible to start reads as exactly
 that, instead of as one reassuring average.
 
-**Ready is gated, not just scored.** A 36-fixture validation study
-(`validation/VALIDATION.md`, kept as a permanent test) measured the
-rubric against independent readiness judgements and found the
-failure mode the groups predict: issues crossing the 80-point ready
-line on field completeness while missing the content that makes
-work startable — no criteria, a noise description, an
+**Ready is earned by content, not by points.** A 36-fixture
+validation study (`validation/VALIDATION.md`, kept as a permanent
+test) measured the rubric against independent readiness judgements
+and found the failure mode the groups predict: issues crossing the
+points line on field completeness while missing the content that
+makes work startable — no criteria, a noise description, an
 unreproducible bug. The weights were not the problem, so they were
-kept; instead, the **Ready** grade now also requires the content
-gates: a substantial description for every type, acceptance
-criteria for non-bugs, documented reproduction for bugs, and no
-unresolved TBD/TODO placeholder. A
-gated issue keeps its score, shows as Almost, and the panel names
-the blocking check. After the gates, the study agrees with the
-independent judgements on 36 of 36 fixtures, with zero false
-readies. A second, blind study (`validation2/VALIDATION2.md`) put
-24 new issues in front of two independent reviewers who had never
-seen the rubric; it caught the one gate v5 was missing (the
-placeholder gate above), and after that fix the rubric agrees with
-the blind consensus on 21 of 24 with zero false readies.
+kept; instead, the **Ready** grade requires the content gates — a
+substantial description for every type, a written definition of
+done (an acceptance-criteria section, in English or
+French/German/Spanish; documented reproduction for bugs; or an
+explicit Deliverable section for spikes and tasks), and no
+unresolved TBD/TODO placeholder — **and** every Actionability
+check passing. Planning completeness still moves the score and is
+shown on the panel as explicit planning gaps, but it no longer
+decides the grade: a fully written ticket nobody has estimated yet
+is Ready, and the panel says what planning is missing. A gated
+issue keeps its score and the panel names the blocking check.
+
+Five validation studies live in this repo. After the gates, the
+first study agrees with the independent judgements on 36 of 36
+fixtures, with zero false readies. A second, blind study
+(`validation2/VALIDATION2.md`) caught the one gate the first
+version missed (the placeholder gate), and after that fix the
+rubric agrees with the blind consensus on 21 of 24 with zero false
+readies. A 100-case seeded-blocker benchmark (`validation4/`) is
+clean: zero false readies, every blocker named, repairs restore
+scores. Two preregistered 60-issue blind replications with three
+independent reviewers (`validation3/`, `validation5/`) are
+published in full, failures included: the first failed its
+registered criteria and drove the current design; the
+confirmatory run's panel was highly consistent (Fleiss' kappa
+0.955) and agreed with the rubric on every clear case, bug,
+planning-incomplete issue and spike — 50 of 60 overall, with one
+false ready (an unresolved decision phrased in prose, since
+fixed) and the remaining disagreement concentrated in whether
+verifiable outcomes stated in prose, without a criteria or
+deliverable section, count as a definition of done. The rubric
+requires the section; the reviewers accepted the prose. That
+disagreement is recorded in `validation5/VALIDATION5.md`, not
+tuned away.
 
 ## How ReadySet works
 
@@ -302,17 +324,17 @@ npm run typecheck   # tsc --noEmit
 npm run lint:manifest
 ```
 
-**Tests: 349 passing across 20 files** — the rubric (fixture issues with
+**Tests: 485 passing across 29 files** — the rubric (fixture issues with
 hand-computed scores: fully specified = exactly 100, empty = 15, messy =
 20), handlers (including a 150-issue pagination run and checkpoint resume
 across projects), the Improve flows (LLM draft, template fallback lifting
 the messy fixture 20 → exactly 60, stale-draft refusal, Apply's write +
 comment + rescore, acceptance-criteria-only merges, summary drafts,
 Improve & Assign), the Coach actions, ADF handling, a mocked-adapter
-suite pinning the REST URLs and error mapping, and both rubric
-validation studies (`validation/`, `validation2/`), which run as
-tests and fail the suite if the rubric's agreement with independent
-readiness judgements ever regresses.
+suite pinning the REST URLs and error mapping, property-style
+rubric invariants, and the rubric validation studies
+(`validation/` through `validation5/`), whose frozen records run
+as tests and fail the suite if they are ever altered.
 
 The codebase went through repeated review rounds in which every
 finding was challenged before fixes were accepted — the first round alone raised 39 findings, 31 fixed in

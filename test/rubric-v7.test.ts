@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreIssue } from '../src/lib/rubric';
+import { containsPlaceholder, scoreIssue } from '../src/lib/rubric';
 import { DEFAULT_SETTINGS } from '../src/lib/rubric-config';
 import { makeIssue } from './fixtures';
 
@@ -228,6 +228,44 @@ describe('v7 — grade decoupled from planning completeness', () => {
       scored.checks.find((c) => c.id === 'acceptance-criteria')?.passed,
     ).toBe(false);
     expect(scored.grade).toBe('ready');
+  });
+
+  it('an in-prose unresolved decision ("still being decided") trips the placeholder gate', () => {
+    const scored = scoreIssue(
+      makeIssue({
+        summary: 'Stack the new-member discount with loyalty pricing',
+        descriptionText: [
+          'New members get an introductory discount and loyalty members',
+          'get tier pricing; today the till applies whichever is larger.',
+          'Let both apply together so members see the combined saving.',
+          '',
+          'Acceptance criteria:',
+          '- A basket qualifying for both discounts shows both as separate receipt lines.',
+          '- The combined discount never exceeds the basket subtotal.',
+          '- Whether stacking is allowed at all is still being decided with finance — this ticket assumes yes.',
+        ].join('\n'),
+      }),
+      DEFAULT_SETTINGS,
+    );
+    expect(
+      scored.checks.find((c) => c.id === 'no-placeholders')?.passed,
+    ).toBe(false);
+    expect(scored.grade).not.toBe('ready');
+  });
+
+  it('other unresolved-decision phrasings trip the gate; a decided scope does not', () => {
+    for (const phrase of [
+      'The launch date is still undecided.',
+      'Regional pricing is a pending decision.',
+      'We are awaiting a decision from legal on retention.',
+    ]) {
+      expect(containsPlaceholder(phrase)).toBe(true);
+    }
+    expect(
+      containsPlaceholder(
+        'Finance approved stacking on 12 November; both discounts apply.',
+      ),
+    ).toBe(false);
   });
 
   it('a high score with an unresolved placeholder is not Ready', () => {

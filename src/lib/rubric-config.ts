@@ -144,6 +144,18 @@ export const PLACEHOLDER_PHRASES: readonly string[] = [
   'to be decided',
   'to be determined',
   'to be confirmed',
+  // Unresolved-decision constructions in running prose (study 5,
+  // C5-35: "still being decided with finance — this ticket assumes
+  // yes" passed every marker above and graded Ready against all
+  // three reviewers; the decision is the placeholder, however it
+  // is phrased).
+  'being decided',
+  'still undecided',
+  'yet to be decided',
+  'pending decision',
+  'decision pending',
+  'awaiting decision',
+  'awaiting a decision',
   'lorem ipsum',
   'placeholder text',
   // Rubric v7: the same unresolved-decision markers in the other
@@ -152,9 +164,12 @@ export const PLACEHOLDER_PHRASES: readonly string[] = [
   // markers would wave through undecided scope (study 3, S3-59).
   'pendiente:',
   'por decidir',
+  'pendiente de decisión',
   'à décider',
   'à déterminer',
+  'à confirmer',
   'noch zu entscheiden',
+  'noch zu bestätigen',
 ];
 
 /**
